@@ -15,8 +15,6 @@ use Illuminate\Database\QueryException;
 
 class Generator
 {
-    private const DUPLICATE_KEY = '23000';
-
     public function __construct(
         private readonly Connection $connection,
         private readonly Ledger $ledger,
@@ -317,7 +315,7 @@ class Generator
         try {
             $this->writer->into($table, $rows, $claim);
         } catch (QueryException $e) {
-            if ((string) $e->getCode() === self::DUPLICATE_KEY && $opened) {
+            if ($opened) {
                 $confirmed->isEmpty()
                     ? $this->ledger->release($batch, $table)
                     : $this->ledger->extend($batch, $confirmed);

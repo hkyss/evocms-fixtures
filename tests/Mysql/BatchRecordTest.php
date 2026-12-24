@@ -9,6 +9,7 @@ use hkyss\Fixtures\Generate\Writer;
 use hkyss\Fixtures\Plan\Recipe;
 use hkyss\Fixtures\Record\Ledger;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\QueryException;
 use RuntimeException;
 
 class BatchRecordTest extends DatabaseTestCase
@@ -99,6 +100,29 @@ class BatchRecordTest extends DatabaseTestCase
         $this->assertNotNull($seen);
         $this->assertCount(1, $seen);
         $this->assertNotSame([], $seen[0]->ranges);
+    }
+
+    public function testAChunkTheServerRefusesIsNotLeftClaimed(): void
+    {
+        $this->connection->getPdo()->exec(
+            'CREATE TRIGGER `refuse_document` BEFORE INSERT ON `evo_site_content` FOR EACH ROW BEGIN '
+            . "IF NEW.pagetitle = 'Fixture document 60' THEN SIGNAL SQLSTATE 'HY000' SET MESSAGE_TEXT = 'refused'; "
+            . 'END IF; END'
+        );
+
+        try {
+            $this->generator->make($this->recipe());
+            $this->fail('The chunk should have been refused.');
+        } catch (QueryException) {
+        }
+
+        $claimed = [];
+
+        foreach ($this->ledger->batches()[0]->ranges as $range) {
+            $claimed[$range->table] = [$range->last - $range->first + 1, $range->rows];
+        }
+
+        $this->assertSame([50, 50], $claimed['site_content']);
     }
 
     private function recipe(): Recipe
