@@ -14,6 +14,11 @@ namespace EvolutionCMS {
             return false;
         }
 
+        public function hasPermission(string $permission, string $context = ''): bool
+        {
+            return false;
+        }
+
         public function getConfig(string $key): mixed
         {
             return null;

@@ -28,6 +28,10 @@ class Endpoint
      */
     public function handle(string $action, array $payload): array
     {
+        if ($this->config->writesRefused !== null && in_array($action, ['make', 'drop'], true)) {
+            return ['ok' => false, 'why' => $this->config->writesRefused];
+        }
+
         try {
             return match ($action) {
                 'state' => $this->state(),

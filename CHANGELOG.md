@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-24
+
+### Added
+
+- `FIXTURES_PANEL_WRITES=true` (`fixtures.panel.writes`) lets the panel generate and drop on a
+  site that does not look like a development one. A published `config/fixtures.php` needs the key
+  to read the variable.
+
+### Changed
+
+- The panel's default gate asks for a manager with the `settings` permission; any signed-in
+  manager passed before. A callable in `fixtures.panel.gate` works as it did.
+- The panel generates and drops only where `app.env`, `APP_ENV` or `app.debug` says development,
+  or the site is configured with a local address (`localhost`, `*.localhost`, `*.test`, loopback).
+
+### Fixed
+
+- A chunk the server refuses for any reason is taken back out of the batch record. Only a
+  duplicate key did that before, so after a lock timeout or an oversized value the record claimed
+  ids that were never written, and `fixture:drop` could later delete content created on them.
+
 ## [1.3.0] - 2026-11-19
 
 ### Changed

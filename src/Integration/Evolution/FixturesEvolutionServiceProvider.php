@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace hkyss\Fixtures\Integration\Evolution;
 
 use hkyss\Fixtures\Bench\Bench;
+use hkyss\Fixtures\Console\Environment;
 use hkyss\Fixtures\FixturesServiceProvider;
 use hkyss\Fixtures\Generate\Generator;
 use hkyss\Fixtures\Generate\Writer;
 use hkyss\Fixtures\Panel\Config;
 use hkyss\Fixtures\Panel\Endpoint;
+use hkyss\Fixtures\Panel\ManagerGate;
 use hkyss\Fixtures\Panel\Panel;
 use hkyss\Fixtures\Panel\Token;
+use hkyss\Fixtures\Panel\Writes;
 use hkyss\Fixtures\Record\Ledger;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
@@ -100,9 +103,23 @@ class FixturesEvolutionServiceProvider extends FixturesServiceProvider
 
         return Config::fromValue(
             $enabled,
-            is_callable($gate) ? \Closure::fromCallable($gate) : static fn (): bool => evo()->isLoggedIn('mgr'),
-            (int) $this->setting('fixtures.panel.max_documents', 20000)
+            is_callable($gate) ? \Closure::fromCallable($gate) : static fn (): bool => ManagerGate::allows(evo()),
+            (int) $this->setting('fixtures.panel.max_documents', 20000),
+            Writes::refusal(
+                Environment::detect($this->setting('app.env', 'production'), $this->setting('app.debug', false)),
+                $this->siteAddresses(),
+                filter_var($this->setting('fixtures.panel.writes', false), FILTER_VALIDATE_BOOLEAN)
+            )
         );
+    }
+
+    /** @return list<string> */
+    private function siteAddresses(): array
+    {
+        $url = (string) env('MODX_SITE_URL', '');
+        $listed = $url !== '' ? $url : (string) env('MODX_SITE_HOSTNAMES', '');
+
+        return array_values(array_filter(array_map('trim', explode(',', $listed))));
     }
 
     private function connection(): Connection
