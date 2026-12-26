@@ -67,7 +67,7 @@ jobs:
         run: composer config --unset platform.php
 
       - name: Install dependencies
-        run: composer update --prefer-dist --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
+        run: composer update --prefer-dist --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --no-security-blocking' || '' }}
 
       - name: Run tests
         run: composer test
