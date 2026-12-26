@@ -50,7 +50,7 @@ final class Tree
             $depths[$node] = $depths[$parent] + 1;
 
             $room = $maxDepth < 1 || $depths[$node] < $maxDepth - 1;
-            $isFolder[$node] = $room && $opened < $folders && $every > 0 && ($node % $every) === 0;
+            $isFolder[$node] = $room && $opened < $folders && ($node % $every) === 0;
 
             if ($isFolder[$node]) {
                 $pool[] = $node;
