@@ -9,8 +9,11 @@ return [
         /** false | 'gated'; a value meaning "on for everyone" is refused, because this endpoint writes and deletes rows. */
         'enabled' => env('FIXTURES_PANEL', false),
 
-        /** Callable; the Evolution integration supplies a manager login. */
+        /** Callable; the Evolution integration supplies a manager with the `settings` permission. */
         'gate' => null,
+
+        /** Lets make and drop run on a site that does not look like a development one. */
+        'writes' => env('FIXTURES_PANEL_WRITES', false),
 
         'max_documents' => (int) env('FIXTURES_PANEL_MAX', 20000),
     ],

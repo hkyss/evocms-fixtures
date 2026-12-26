@@ -14,6 +14,14 @@ final class Environment
     ) {
     }
 
+    public static function detect(mixed $configured, mixed $debug): self
+    {
+        $given = getenv('APP_ENV');
+        $name = is_string($given) && $given !== '' ? $given : (is_string($configured) ? $configured : 'production');
+
+        return new self($name, filter_var($debug, FILTER_VALIDATE_BOOLEAN));
+    }
+
     public function looksLikeDevelopment(): bool
     {
         return $this->debug || in_array(strtolower($this->name), self::DEVELOPMENT, true);

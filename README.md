@@ -112,13 +112,25 @@ FIXTURES_PANEL=gated
 ```
 
 `true` is refused. The endpoint behind the pill writes and deletes rows, so a setting that
-would mean "on for everyone" has no honest use — and Evolution hard-codes `app.env` to
-`production` on every site there is, so a check for the environment would protect nobody.
+would mean "on for everyone" has no honest use.
 
 What `gated` adds is a gate: the Evolution integration draws the panel only for a signed-in
-manager session, and every request the panel makes carries a token derived from that session
-and the site id. A request without it is refused, so a page on another origin cannot make your
-browser generate content for it.
+manager whose role has the `settings` permission, and every request the panel makes carries a
+token derived from that session and the site id. A request without it is refused, so a page on
+another origin cannot make your browser generate content for it. To let other roles in, set
+`fixtures.panel.gate` to a callable of your own.
+
+Generating and dropping are allowed only where the site looks like a development one, by any of:
+
+- `app.env` or `APP_ENV` is `local`, `development`, `dev`, `test` or `testing`, or `app.debug`
+  is on;
+- the site is configured with a local address: `MODX_SITE_URL`, or every name in
+  `MODX_SITE_HOSTNAMES` when the URL is not set, is `localhost`, `127.0.0.1`, `[::1]`,
+  `*.localhost` or `*.test`. The address of the request is not looked at;
+- `FIXTURES_PANEL_WRITES=true`.
+
+Evolution hard-codes `app.env` to `production` with debug off, so on a stock site the address or
+the variable decides. Listing and benchmarking work everywhere.
 
 The panel is added to HTML pages only: the response's content type must be `text/html` or
 `application/xhtml+xml` and the page must have a closing `</body>` to put it before. Feeds, JSON
